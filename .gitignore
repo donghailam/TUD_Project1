@@ -1,0 +1,18 @@
+# 1. Chặn toàn bộ mọi thứ
+*
+
+# 2. Không chặn các thư mục (để Git có thể đi vào bên trong tìm tệp)
+!*/
+
+# 3. Chỉ nhận các tệp có đuôi .py và .md
+!*.py
+!*.md
+
+# 4. Chỉ nhận thư mục videos/ và toàn bộ nội dung bên trong
+!media/
+!media/**
+
+# 5. Giữ lại chính tệp .gitignore này (tùy chọn)
+!.gitignore
+
+!requirements.txt

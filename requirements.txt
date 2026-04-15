@@ -1,0 +1,2 @@
+# Yêu cầu phiên bản Manim Community (khuyến nghị bản stable v.20.1 hoặc >= 0.18.0)
+manim>=0.18.0
