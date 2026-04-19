@@ -102,7 +102,16 @@ class QRAndDiagonalization(ThreeDScene):
 
         update_sub("Let's consider a 3x3 symmetric matrix A.")
         self.play(Write(title), FadeIn(intro_group))
+        
+        # Thêm giải thích chi tiết về QR decomposition
+        qr_explain = Tex(
+            r"QR Decomposition: Factor matrix $A$ into $A = Q R$ where\\"
+            r"$Q$ is orthogonal ($Q^T Q = I$) and $R$ is upper triangular.",
+            font_size=28, color=BLUE
+        ).next_to(intro_group, DOWN, buff=1.5)
+        self.play(Write(qr_explain), run_time=3)
         subtle_pause(8.0, title)
+        self.play(FadeOut(qr_explain))
         
         update_sub("We will extract its column vectors for Gram-Schmidt orthogonalization.")
         
@@ -225,10 +234,45 @@ class QRAndDiagonalization(ThreeDScene):
         a2, lab_a2 = draw_vector_step_by_step(a2_val, "a_2", 1)
         a3, lab_a3 = draw_vector_step_by_step(a3_val, "a_3", 2)
         
+        # Thêm giải thích về Gram-Schmidt process
+        gram_schmidt_explain = Tex(
+            r"Gram-Schmidt Process: Convert linearly independent vectors\\"
+            r"into an orthonormal set $q_1, q_2, q_3$ where each $q_i$ is orthogonal\\"
+            r"to all previous vectors and has unit length.",
+            font_size=24, color=GREEN
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(gram_schmidt_explain)
+        self.play(Write(gram_schmidt_explain), run_time=4)
         self.wait(5.0)
+        self.play(FadeOut(gram_schmidt_explain))
 
         # Step 1
         update_sub("Step 1: Normalize a1 to obtain the first orthonormal vector q1.")
+        
+        # Thêm giải thích về normalization
+        norm_explain = Tex(
+            r"Normalization: $q_1 = \frac{a_1}{\|a_1\|}$\\"
+            r"makes the vector unit length: $\|q_1\| = 1$",
+            font_size=28, color=YELLOW
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(norm_explain)
+        self.play(Write(norm_explain), run_time=2)
+        
+        # Add calculation display
+        norm_a1 = norm(a1_val)
+        calc_q1 = MathTex(
+            r"q_1 = \frac{a_1}{\|a_1\|} = \frac{",
+            f"({a1_val[0]}, {a1_val[1]}, {a1_val[2]})",
+            r"}{",
+            f"{norm_a1:.3f}",
+            r"} = ",
+            f"({q1_val[0]:.3f}, {q1_val[1]:.3f}, {q1_val[2]:.3f})",
+            font_size=24, color=YELLOW
+        ).to_edge(DOWN).shift(UP*0.5)
+        self.add_fixed_in_frame_mobjects(calc_q1)
+        self.play(Write(calc_q1), run_time=2)
+        
+        self.play(FadeOut(norm_explain))
         
         self.play(
             a2.animate.set_color(DARK_GRAY).set_opacity(0.3), lab_a2.animate.set_color(DARK_GRAY),
@@ -247,9 +291,37 @@ class QRAndDiagonalization(ThreeDScene):
         )
         self.add(q1)
         subtle_pause(7, q1)
+        self.play(FadeOut(calc_q1))
 
         # Step 2
         update_sub("Step 2: Project a2 onto q1, then subtract to get orthogonal vector u2.")
+        
+        # Thêm giải thích về orthogonalization
+        ortho_explain = Tex(
+            r"Orthogonalization: Remove component parallel to $q_1$\\"
+            r"$u_2 = a_2 - \text{proj}_{q_1}(a_2)$\\"
+            r"so that $u_2 \cdot q_1 = 0$",
+            font_size=26, color=GREEN
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(ortho_explain)
+        self.play(Write(ortho_explain), run_time=3)
+        
+        # Add projection calculation
+        dot_a2_q1 = dot(a2_val, q1_val)
+        proj_val = proj(a2_val, q1_val)
+        calc_proj = MathTex(
+            r"a_2 \cdot q_1 = ",
+            f"({a2_val[0]}) \cdot ({q1_val[0]:.3f}) + ({a2_val[1]}) \cdot ({q1_val[1]:.3f}) + ({a2_val[2]}) \cdot ({q1_val[2]:.3f}) = {dot_a2_q1:.3f}",
+            r"\\ \text{proj}_{q_1}(a_2) = \frac{a_2 \cdot q_1}{q_1 \cdot q_1} q_1 = \frac{",
+            f"{dot_a2_q1:.3f}",
+            r"}{1.000} \cdot q_1 = ",
+            f"({proj_val[0]:.3f}, {proj_val[1]:.3f}, {proj_val[2]:.3f})",
+            font_size=20, color=GREEN
+        ).to_edge(DOWN).shift(UP*0.5)
+        self.add_fixed_in_frame_mobjects(calc_proj)
+        self.play(Write(calc_proj), run_time=3)
+        
+        self.play(FadeOut(ortho_explain))
         
         self.play(
             a2.animate.set_color(WHITE).set_opacity(1), lab_a2.animate.set_color(WHITE)
@@ -260,7 +332,7 @@ class QRAndDiagonalization(ThreeDScene):
         dist_line2 = norm(sub_vec(a2_val, p_a2_q1))
         self.play(Create(proj_line2, run_time=dist_line2 * 0.8))
         
-        lab_u2 = get_3d_label("u_2", add_vec(u2_val, [0.3,0,0.3]), color=GREEN)
+        lab_u2 = get_3d_label("u_2", add_vec(u2_val, [0.2,-0.3,0.2]), color=GREEN)
         u2_anim, u2 = get_grow_arrow_anim(ORIGIN, u2_val, color=GREEN)
         
         self.play(
@@ -275,7 +347,7 @@ class QRAndDiagonalization(ThreeDScene):
 
         update_sub("Normalize u2 to obtain the second orthonormal vector q2.")
         q2 = Arrow3D(start=ORIGIN, end=q2_val, color=YELLOW)
-        lab_q2 = get_3d_label("q_2", add_vec(q2_val, [0.3,0,0.3]), color=YELLOW)
+        lab_q2 = get_3d_label("q_2", add_vec(q2_val, [0.5,0.3,0.3]), color=YELLOW)
         
         self.play(
             ReplacementTransform(u2, q2), # Thu ngắn u2 thành q2
@@ -284,9 +356,20 @@ class QRAndDiagonalization(ThreeDScene):
             FadeOut(proj_line2), FadeOut(para_line2)
         )
         self.wait(7)
+        self.play(FadeOut(calc_proj))
 
         # Step 3
         update_sub("Step 3: Consider the 2D subspace plane spanned by q1 and q2.")
+        
+        # Thêm giải thích về subspace
+        subspace_explain = Tex(
+            r"Subspace: The plane spanned by $q_1$ and $q_2$\\"
+            r"contains all linear combinations $c_1 q_1 + c_2 q_2$",
+            font_size=26, color=TEAL
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(subspace_explain)
+        self.play(Write(subspace_explain), run_time=3)
+        
         plane_size = 6
         plane_offset = plane_size / 2
         
@@ -300,9 +383,38 @@ class QRAndDiagonalization(ThreeDScene):
         
         self.play(FadeIn(plane))
         subtle_pause(5, plane)
+        self.play(FadeOut(subspace_explain))
         
         # Step 4
         update_sub("Project a3 onto this plane and subtract it to isolate u3.")
+        
+        # Thêm giải thích về projection onto plane
+        plane_proj_explain = Tex(
+            r"Project onto plane: Remove components in $q_1$ and $q_2$ directions\\"
+            r"$u_3 = a_3 - \text{proj}_{q_1}(a_3) - \text{proj}_{q_2}(a_3)$\\"
+            r"so $u_3$ is orthogonal to both $q_1$ and $q_2$",
+            font_size=24, color=GREEN
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(plane_proj_explain)
+        self.play(Write(plane_proj_explain), run_time=4)
+        
+        # Add projection calculation for a3
+        proj_a3_q1 = proj(a3_val, q1_val)
+        proj_a3_q2 = proj(a3_val, q2_val)
+        proj_plane = add_vec(proj_a3_q1, proj_a3_q2)
+        calc_proj3 = MathTex(
+            r"\text{proj}_{q_1}(a_3) = ",
+            f"({proj_a3_q1[0]:.3f}, {proj_a3_q1[1]:.3f}, {proj_a3_q1[2]:.3f})",
+            r"\\ \text{proj}_{q_2}(a_3) = ",
+            f"({proj_a3_q2[0]:.3f}, {proj_a3_q2[1]:.3f}, {proj_a3_q2[2]:.3f})",
+            r"\\ \text{proj}_{\text{plane}}(a_3) = \text{proj}_{q_1} + \text{proj}_{q_2} = ",
+            f"({proj_plane[0]:.3f}, {proj_plane[1]:.3f}, {proj_plane[2]:.3f})",
+            font_size=20, color=GREEN
+        ).to_edge(DOWN).shift(UP*0.5)
+        self.add_fixed_in_frame_mobjects(calc_proj3)
+        self.play(Write(calc_proj3), run_time=3)
+        
+        self.play(FadeOut(plane_proj_explain))
         
         self.play(
             a3.animate.set_color(WHITE).set_opacity(1), lab_a3.animate.set_color(WHITE)
@@ -312,7 +424,7 @@ class QRAndDiagonalization(ThreeDScene):
         proj_line3 = DashedLine(start=p_a3_plane, end=a3_val, color=GRAY)
         self.play(Create(proj_line3))
         
-        lab_u3 = get_3d_label("u_3", add_vec(u3_val, [0.3,0,0.3]), color=GREEN)
+        lab_u3 = get_3d_label("u_3", add_vec(u3_val, [0.2,-0.3,0.2]), color=GREEN)
         u3_anim, u3 = get_grow_arrow_anim(ORIGIN, u3_val, color=GREEN)
         
         self.play(
@@ -327,7 +439,7 @@ class QRAndDiagonalization(ThreeDScene):
 
         update_sub("Finally, normalize u3 to get q3.")
         q3 = Arrow3D(start=ORIGIN, end=q3_val, color=YELLOW)
-        lab_q3 = get_3d_label("q_3", add_vec(q3_val, [0.4,0,0.4]), color=YELLOW)
+        lab_q3 = get_3d_label("q_3", add_vec(q3_val, [0.5,0.3,0.4]), color=YELLOW)
         
         self.play(
             ReplacementTransform(u3, q3), 
@@ -337,6 +449,15 @@ class QRAndDiagonalization(ThreeDScene):
         )
         
         update_sub("These three vectors (q1, q2, q3) form the orthogonal matrix Q.")
+        
+        # Thêm giải thích về matrix Q
+        q_matrix_explain = Tex(
+            r"Matrix Q: Columns are the orthonormal vectors $q_1, q_2, q_3$\\"
+            r"Properties: $Q^T Q = I$ (orthogonal) and $Q^T = Q^{-1}$",
+            font_size=26, color=YELLOW
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(q_matrix_explain)
+        self.play(Write(q_matrix_explain), run_time=3)
 
         self.move_camera(
             phi=60 * DEGREES, 
@@ -344,6 +465,56 @@ class QRAndDiagonalization(ThreeDScene):
             run_time=6
         )
         self.wait(2)
+        
+        self.play(FadeOut(calc_proj3))
+        
+        # Display Q matrix
+        q_matrix = Matrix([
+            [f"{q1_val[0]:.3f}", f"{q2_val[0]:.3f}", f"{q3_val[0]:.3f}"],
+            [f"{q1_val[1]:.3f}", f"{q2_val[1]:.3f}", f"{q3_val[1]:.3f}"],
+            [f"{q1_val[2]:.3f}", f"{q2_val[2]:.3f}", f"{q3_val[2]:.3f}"]
+        ], left_bracket="(", right_bracket=")")
+        q_label = MathTex("Q = ")
+        q_group = VGroup(q_label, q_matrix).arrange(RIGHT).to_corner(UL).scale(0.7)
+        self.add_fixed_in_frame_mobjects(q_group)
+        self.play(FadeIn(q_group))
+        
+        # Compute R = Q^T A
+        def transpose(mat):
+            return [[mat[j][i] for j in range(len(mat))] for i in range(len(mat[0]))]
+        
+        def mat_mul(A, B):
+            return [[sum(a*b for a,b in zip(A_row, B_col)) for B_col in zip(*B)] for A_row in A]
+        
+        A = [[2,1,1],[1,2,1],[1,1,2]]
+        Q = [[q1_val[0], q2_val[0], q3_val[0]],
+             [q1_val[1], q2_val[1], q3_val[1]],
+             [q1_val[2], q2_val[2], q3_val[2]]]
+        QT = transpose(Q)
+        R = mat_mul(QT, A)
+        
+        r_matrix = Matrix([
+            [f"{R[0][0]:.3f}", f"{R[0][1]:.3f}", f"{R[0][2]:.3f}"],
+            [f"{R[1][0]:.3f}", f"{R[1][1]:.3f}", f"{R[1][2]:.3f}"],
+            [f"{R[2][0]:.3f}", f"{R[2][1]:.3f}", f"{R[2][2]:.3f}"]
+        ], left_bracket="(", right_bracket=")")
+        r_label = MathTex("R = Q^T A = ")
+        r_group = VGroup(r_label, r_matrix).arrange(RIGHT).next_to(q_group, DOWN, buff=0.5).scale(0.7)
+        self.add_fixed_in_frame_mobjects(r_group)
+        self.play(FadeIn(r_group))
+        
+        update_sub("And R is the upper triangular matrix from Q^T A.")
+        
+        # Thêm giải thích về matrix R
+        r_matrix_explain = Tex(
+            r"Matrix R: Upper triangular matrix from $R = Q^T A$\\"
+            r"Contains coefficients of projections in Gram-Schmidt process",
+            font_size=26, color=BLUE
+        ).to_edge(DOWN).shift(UP*0.5)
+        self.add_fixed_in_frame_mobjects(r_matrix_explain)
+        self.play(Write(r_matrix_explain), run_time=3)
+        self.wait(5)
+        self.play(FadeOut(q_matrix_explain), FadeOut(r_matrix_explain))
         
         self.play(*[FadeOut(m) for m in self.mobjects if m != current_sub])
 
@@ -356,9 +527,21 @@ class QRAndDiagonalization(ThreeDScene):
         self.play(Write(diag_title))
 
         update_sub("First, we find eigenvalues by solving the characteristic equation.")
+        
+        # Thêm giải thích về characteristic equation
+        char_eq_explain = Tex(
+            r"Characteristic Equation: $\det(A - \lambda I) = 0$\\"
+            r"Finds scalar $\lambda$ where $A - \lambda I$ becomes singular\\"
+            r"(has zero determinant)",
+            font_size=24, color=RED
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(char_eq_explain)
+        self.play(Write(char_eq_explain), run_time=3)
+        
         eq1 = MathTex(r"\det(A - \lambda I) = 0", font_size=48).shift(UP*1.5)
         self.play(Write(eq1))
         subtle_pause(4, eq1)
+        self.play(FadeOut(char_eq_explain))
 
         update_sub("We subtract lambda along the main diagonal of matrix A.")
         eq2 = MathTex(r"\begin{vmatrix} 2-\lambda & 1 & 1 \\ 1 & 2-\lambda & 1 \\ 1 & 1 & 2-\lambda \end{vmatrix} = 0", font_size=42).shift(UP*1.5)
@@ -366,9 +549,20 @@ class QRAndDiagonalization(ThreeDScene):
         self.wait(4)
 
         update_sub("Expanding and simplifying the determinant...")
+        
+        # Thêm giải thích về determinant expansion
+        det_expand_explain = Tex(
+            r"Determinant Expansion: For 3x3 matrix,\\"
+            r"$\det = a_{11}(a_{22}a_{33}-a_{23}a_{32}) - a_{12}(a_{21}a_{33}-a_{23}a_{31}) + a_{13}(a_{21}a_{32}-a_{22}a_{31})$",
+            font_size=22, color=ORANGE
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(det_expand_explain)
+        self.play(Write(det_expand_explain), run_time=4)
+        
         eq4 = MathTex(r"(2-\lambda)^3 - 3(2-\lambda) + 2 = 0", font_size=42).shift(UP*1.5)
         self.play(ReplacementTransform(eq2, eq4))
         self.wait(4)
+        self.play(FadeOut(det_expand_explain))
 
         update_sub("...which factors beautifully into roots.")
         eq5 = MathTex(r"-(\lambda - 4)(\lambda - 1)^2 = 0", font_size=48).shift(UP*1.5)
@@ -376,6 +570,17 @@ class QRAndDiagonalization(ThreeDScene):
         self.wait(4)
 
         update_sub("Yielding our three eigenvalues.")
+        
+        # Thêm giải thích về eigenvalues
+        eigen_explain = Tex(
+            r"Eigenvalues: Solutions to characteristic equation\\"
+            r"$\lambda = 4$ (multiplicity 1), $\lambda = 1$ (multiplicity 2)\\"
+            r"Matrix has algebraic multiplicity for repeated roots",
+            font_size=24, color=YELLOW
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(eigen_explain)
+        self.play(Write(eigen_explain), run_time=3)
+        
         # Phân tách mảng MathTex để dễ dàng trích xuất chính xác các con số bay vào D
         eq_lambda = MathTex(
             r"\lambda_1 = ", "4", r", \quad \lambda_2 = ", "1", r", \quad \lambda_3 = ", "1",
@@ -385,8 +590,18 @@ class QRAndDiagonalization(ThreeDScene):
         self.play(ReplacementTransform(eq5, eq_lambda))
         self.wait(4.5)
         self.play(eq_lambda.animate.next_to(diag_title, DOWN, buff=0.5))
+        self.play(FadeOut(eigen_explain))
 
         update_sub("Substitute each eigenvalue into (A - \lambda I)v = 0 to find eigenvectors.")
+        
+        # Thêm giải thích về eigenvectors
+        eigenvec_explain = Tex(
+            r"Eigenvectors: For each $\lambda$, solve $(A - \lambda I)\mathbf{v} = \mathbf{0}$\\"
+            r"Find non-zero vectors $\mathbf{v}$ in null space of $A - \lambda I$",
+            font_size=24, color=GREEN
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(eigenvec_explain)
+        self.play(Write(eigenvec_explain), run_time=3)
         
         # Định nghĩa các vector riêng độc lập bằng Matrix object để đồng bộ cấu trúc với P
         v1_label = MathTex(r"v_1 = ")
@@ -405,13 +620,24 @@ class QRAndDiagonalization(ThreeDScene):
         
         self.play(FadeIn(vecs_group, shift=UP))
         self.wait(6)
+        self.play(FadeOut(eigenvec_explain))
 
         update_sub("Matrix P is formed by eigenvectors, and D contains eigenvalues.")
         
+        # Thêm giải thích về diagonalization
+        diag_explain = Tex(
+            r"Diagonalization: $A = P D P^{-1}$ where\\"
+            r"$P$ has eigenvectors as columns, $D$ has eigenvalues on diagonal\\"
+            r"Only works if matrix has enough linearly independent eigenvectors",
+            font_size=24, color=BLUE
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(diag_explain)
+        self.play(Write(diag_explain), run_time=4)
+        
         # Khởi tạo P và D
         p_mat = Matrix([[1, -1, -1], [1, 1, 0], [1, 0, 1]], left_bracket="(", right_bracket=")")
-        p_group = VGroup(MathTex("P = "), p_mat).arrange(RIGHT) 
-
+        p_group = VGroup(MathTex("P = "), p_mat).arrange(RIGHT)
+        
         d_mat = Matrix([[4, 0, 0], [0, 1, 0], [0, 0, 1]], left_bracket="(", right_bracket=")")
         d_group = VGroup(MathTex("D = "), d_mat).arrange(RIGHT)
         
@@ -426,8 +652,7 @@ class QRAndDiagonalization(ThreeDScene):
             FadeIn(d_group[0]), FadeIn(d_mat.get_brackets())
         )
         self.wait(4.5)
-
-        # ---------------------------------------------------------
+        self.play(FadeOut(diag_explain))
         # HIỆU ỨNG: VECTOR RIÊNG BAY VÀO MA TRẬN P
         # ---------------------------------------------------------
         update_sub("Eigenvectors fly in to become the columns of matrix P.")
@@ -473,6 +698,18 @@ class QRAndDiagonalization(ThreeDScene):
         final_formula = MathTex(r"A = P D P^{-1}", color=YELLOW, font_size=48).next_to(matrices_group, DOWN, buff=0.5) 
         self.play(Write(final_formula))
         subtle_pause(5.5, final_formula)
+        
+        # Thêm giải thích về ý nghĩa của diagonalization
+        final_explain = Tex(
+            r"Meaning: Matrix powers become easy: $A^n = P D^n P^{-1}$\\"
+            r"Diagonal matrix $D^n$ has eigenvalues raised to power n\\"
+            r"Useful for differential equations, stability analysis, etc.",
+            font_size=24, color=PURPLE
+        ).to_edge(DOWN).shift(UP*1.5)
+        self.add_fixed_in_frame_mobjects(final_explain)
+        self.play(Write(final_explain), run_time=4)
+        self.wait(5)
+        self.play(FadeOut(final_explain))
         
         # Thêm dạng tường minh của các ma trận
         update_sub("Expanding the matrices, we get the original matrix A.")
